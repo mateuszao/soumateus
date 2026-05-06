@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sou mateus</title>
+  <meta name="description" content="Portfolio de design com hero interativo e letras arrastáveis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=clash-display@500,600,700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --text-3xl: clamp(2.8rem, 1rem + 4.8vw, 6rem);
+      --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
+      --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+      --space-12: 3rem; --space-16: 4rem; --space-20: 5rem; --space-24: 6rem;
+      --color-bg: #f4f2ee;
+      --color-surface: #faf8f4;
+      --color-surface-2: #ebe7e0;
+      --color-panel: #0f39f6;
+      --color-text: #171513;
+      --color-text-muted: #68625c;
+      --color-border: rgba(23,21,19,.12);
+      --color-soft-border: rgba(23,21,19,.08);
+      --color-white: #fffdf8;
+      --radius-sm: .45rem; --radius-md: .85rem; --radius-lg: 1.4rem; --radius-xl: 2rem; --radius-2xl: 2.25rem;
+      --shadow-sm: 0 2px 12px rgba(15, 20, 40, .06);
+      --shadow-md: 0 20px 50px rgba(15, 20, 40, .12);
+      --content: 1220px;
+      --font-body: 'General Sans', Inter, sans-serif;
+      --font-display: 'Clash Display', 'Arial Black', sans-serif;
+      --transition: 180ms cubic-bezier(.16,1,.3,1);
+    }
+    [data-theme="dark"] {
+      --color-bg: #141311;
+      --color-surface: #1c1a18;
+      --color-surface-2: #24211d;
+      --color-panel: #2750ff;
+      --color-text: #f2ede6;
+      --color-text-muted: #b3aba1;
+      --color-border: rgba(255,248,238,.12);
+      --color-soft-border: rgba(255,248,238,.08);
+      --color-white: #fffdf8;
+      --shadow-sm: 0 2px 12px rgba(0,0,0,.16);
+      --shadow-md: 0 24px 60px rgba(0,0,0,.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { border: 0; background: none; cursor: pointer; font: inherit; }
+    :focus-visible { outline: 2px solid var(--color-panel); outline-offset: 3px; border-radius: var(--radius-sm); }
+    .container { width: min(calc(100% - 1.5rem), var(--content)); margin: 0 auto; }
+    .eyebrow { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .16em; color: var(--color-text-muted); }
+    .section { padding: clamp(var(--space-12), 8vw, var(--space-24)) 0; }
+    .muted { color: var(--color-text-muted); }
+
+    .skip-link {
+      position: absolute; left: var(--space-4); top: -40px; z-index: 100;
+      padding: var(--space-2) var(--space-3); background: var(--color-text); color: var(--color-white);
+    }
+    .skip-link:focus { top: var(--space-4); }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid transparent;
+    }
+
+    /* Valores reduzidos para uma estética mais refinada */
+    .letter.small  { font-size: clamp(2.5rem, 4vw, 3.5rem); }
+    .letter.medium { font-size: clamp(3rem, 6vw, 4.5rem); }
+    .letter.large  { font-size: clamp(3.5rem, 8vw, 6.5rem); } /* Reduzi de 5rem/9rem para 3.5rem/6.5rem */
+
+    header.scrolled { border-color: var(--color-soft-border); }
+    .nav {
+      min-height: 76px; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-4);
+    }
+
+
+    .brand { display: flex; align-items: center; gap: var(--space-3); font-weight: 600; }
+
+    /* Container do logo relativo para centralizar as miniaturas */
+    .brand-mark {
+      position: relative;
+      /* As regras originais do seu código (width, height, etc) continuam funcionando */
+    }
+
+    .logo-shape {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      opacity: 0;
+      /* O segredo da centralização é o translate(-50%, -50%) */
+      transform: translate(-50%, -50%) scale(0.5);
+      transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .logo-shape.active {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Quadrado Vermelho Mini */
+    .mini-square {
+      background: #E63946;
+      border-radius: 25%;
+    }
+
+    .mini-triangle {
+      background: #FFB703;
+      border-radius: 0; /* Removemos o arredondamento antigo */
+      
+      /* Usamos um SVG perfeito como máscara para "recortar" o quadrado */
+      -webkit-mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.3 18.2L10.3 4.3C11.1 2.9 12.9 2.9 13.7 4.3L21.7 18.2C22.5 19.6 21.5 21.4 19.9 21.4H4.1C2.5 21.4 1.5 19.6 2.3 18.2Z'/%3E%3C/svg%3E") center/contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.3 18.2L10.3 4.3C11.1 2.9 12.9 2.9 13.7 4.3L21.7 18.2C22.5 19.6 21.5 21.4 19.9 21.4H4.1C2.5 21.4 1.5 19.6 2.3 18.2Z'/%3E%3C/svg%3E") center/contain no-repeat;
+      
+      /* O SVG já aponta para cima, então não precisamos mais do rotate(45deg) */
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+
+    .mini-triangle.active {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Círculo Azul Mini */
+    .mini-circle {
+      background: var(--color-panel);
+      border-radius: 45% 55% 48% 52%;
+    }
+
+    .nav-links { display: flex; gap: var(--space-5); align-items: center; }
+    .nav-links a { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--color-text); }
+    .theme-toggle {
+      width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px;
+      border: 1px solid var(--color-border); background: var(--color-surface);
+    }
+
+    .hero { padding: var(--space-8) 0 var(--space-12); }
+    .hero-frame {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 2rem;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);
+      padding: .9rem 1.2rem; border-bottom: 1px solid var(--color-soft-border); font-size: var(--text-sm);
+    }
+    .hero-topbar strong { font-weight: 600; }
+/* 1. Removemos a divisão de colunas para ocupar 100% */
+    .hero-grid {
+      display: block; 
+    }
+
+    /* 2. Aumentamos a altura mínima para quase a tela toda (85vh) */
+    .hero-stage {
+      position: relative;
+      background: var(--color-panel);
+      overflow: hidden;
+      min-height: 85vh; /* Antes era 560px */
+    }
+
+    /* Otimiza a borda interna (linha fina) para acompanhar o novo tamanho
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      inset: 1.2rem;
+      border-radius: 1.5rem;
+      border: 1px solid rgba(255,255,255,.18);
+      pointer-events: none;
+    } */
+
+    /* 3. Ajustamos o posicionamento e a largura máxima do texto */
+    .hero-copy {
+      position: absolute; 
+      left: 2.5rem; /* Um respiro maior nas laterais */
+      top: 2.5rem; 
+      z-index: 1; 
+      color: rgba(255,255,255,.9);
+      max-width: 800px; /* Permite que a frase grande caiba melhor */
+    }
+
+    /* 4. Deixamos o Título (H1) bem maior para combinar com a referência */
+    .hero-copy h1 {
+      font-size: clamp(2.5rem, 5vw + 1rem, 5rem); 
+      line-height: 1.05; 
+      font-weight: 600;
+      margin-top: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sidebar {
+      border-right: 1px solid var(--color-soft-border);
+      padding: clamp(var(--space-6), 3vw, var(--space-10));
+      display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-8);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 92%, transparent), color-mix(in srgb, var(--color-surface-2) 55%, transparent));
+    }
+    .arrow-block {
+      width: 128px; height: 128px; display: grid; place-items: center; color: var(--color-text);
+    }
+    .services {
+      display: grid; gap: 0;
+      border-top: 1px solid var(--color-soft-border);
+    }
+    .services span {
+      padding: .75rem 0;
+      border-bottom: 1px solid var(--color-soft-border);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .hero-stage {
+      position: relative;
+      background: var(--color-panel);
+      overflow: hidden;
+      min-height: 560px;
+    }
+
+    .hero-copy p { font-size: var(--text-sm); margin-top: .75rem; color: rgba(255,255,255,.78); }
+
+    .draggable-area {
+      position: absolute; inset: 0; touch-action: none;
+    }
+
+    .shape {
+      position: absolute;
+      user-select: none;
+      cursor: grab;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.15));
+      transition: transform var(--transition), filter var(--transition), top 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform, left, top;
+    }
+    
+    .shape.dragging { 
+      cursor: grabbing; 
+      transition: transform 0.1s ease-out; 
+      z-index: 50;
+    }
+
+  .shape {
+      position: absolute;
+      user-select: none;
+      cursor: grab;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.15));
+      
+      /* Propriedade scale independente do transform */
+      scale: 1; 
+      
+      /* Adicionamos o 'scale' na transição com um efeito elástico (bounce) */
+      transition: transform var(--transition), filter var(--transition), scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform, left, top, scale;
+    }
+
+    /* A Mágica da Micro-interação: Hover */
+    .shape:hover {
+      scale: 1.15; /* Aumenta 15% ao passar o mouse */
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,.25)) brightness(1.05); /* Aumenta a sombra para parecer que descolou do fundo */
+    }
+    
+    .shape.dragging { 
+      cursor: grabbing; 
+      scale: 1.1; /* Mantém um pouco maior e "pressionado" enquanto arrasta */
+      transition: transform 0.1s ease-out, scale 0.1s ease-out; 
+      z-index: 50;
+    }
+
+/* Quadrado (+20%) */
+    .square {
+      width: clamp(94px, 12.5vw, 140px);
+      height: clamp(94px, 12.5vw, 140px);
+      background: #E63946; 
+      border-radius: 25%; 
+    }
+
+    /* Triângulo Bauhaus (+20% com a compensação ótica mantida) */
+    .triangle {
+      width: clamp(126px, 16.5vw, 186px);
+      height: clamp(126px, 16.5vw, 186px);
+      background: #FFB703;
+      border-radius: 0; 
+      -webkit-mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.3 18.2L10.3 4.3C11.1 2.9 12.9 2.9 13.7 4.3L21.7 18.2C22.5 19.6 21.5 21.4 19.9 21.4H4.1C2.5 21.4 1.5 19.6 2.3 18.2Z'/%3E%3C/svg%3E") center/contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.3 18.2L10.3 4.3C11.1 2.9 12.9 2.9 13.7 4.3L21.7 18.2C22.5 19.6 21.5 21.4 19.9 21.4H4.1C2.5 21.4 1.5 19.6 2.3 18.2Z'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+
+    /* Círculo (+20%) */
+    .circle {
+      width: clamp(102px, 13vw, 148px);
+      height: clamp(102px, 13vw, 148px);
+      background: var(--color-white);
+      border-radius: 45% 55% 48% 52%; 
+    }
+
+    .hero-year {
+      position: absolute; left: 1.5rem; bottom: 1.1rem; display: flex; gap: .55rem; align-items: end; z-index: 1;
+      color: var(--color-white); font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: .9;
+    }
+    .hero-bar { width: 110px; height: 18px; border-radius: 999px; background: var(--color-white); margin-bottom: .45rem; }
+
+    .hero-actions {
+      display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5);
+    }
+    .btn {
+      min-height: 46px; padding: 0 var(--space-4); border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--color-border); transition: var(--transition);
+    }
+    .btn-dark { background: var(--color-text); color: var(--color-white); border-color: var(--color-text); }
+    .btn-dark:hover { opacity: .92; }
+    .btn-light { background: transparent; }
+    .btn-light:hover { background: var(--color-surface-2); }
+
+    .ideas-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5);
+    }
+    .idea-card {
+      background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+      padding: var(--space-6); box-shadow: var(--shadow-sm);
+    }
+    .idea-card h3 { font-size: var(--text-lg); line-height: 1.1; margin-bottom: .55rem; }
+    .idea-card p { color: var(--color-text-muted); font-size: var(--text-sm); }
+
+    .section-head { display: grid; gap: var(--space-3); margin-bottom: var(--space-10); }
+    .section-head h2 { font-size: var(--text-xl); line-height: 1.05; max-width: 15ch; }
+
+    .notes {
+      background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+      padding: var(--space-8); display: grid; gap: var(--space-4);
+    }
+    .notes ul { list-style: none; display: grid; gap: var(--space-3); }
+    .notes li {
+      padding-left: 1.1rem; position: relative; color: var(--color-text-muted);
+    }
+    .notes li::before {
+      content: ""; position: absolute; left: 0; top: .7em; width: 6px; height: 6px; border-radius: 999px; background: var(--color-panel);
+    }
+
+    footer { padding: var(--space-10) 0 var(--space-12); }
+    .footer-row {
+      border-top: 1px solid var(--color-soft-border); padding-top: var(--space-5);
+      display: flex; justify-content: space-between; gap: var(--space-4); color: var(--color-text-muted); font-size: var(--text-sm);
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-sidebar { border-right: 0; border-bottom: 1px solid var(--color-soft-border); }
+      .ideas-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .hero-topbar { font-size: .82rem; }
+      .hero-stage { min-height: 68vh; }
+      .hero-copy { position: relative; left: auto; top: auto; padding: 1.25rem 1.25rem 0; }
+      .draggable-area { inset: 5.5rem 0 0; }
+      .hero-year { left: 1.2rem; bottom: .9rem; }
+      .hero-bar { width: 76px; height: 14px; }
+      .footer-row { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#home" aria-label="Voltar ao topo">
+        <span class="brand-mark" aria-hidden="true">
+          <div class="logo-shape mini-square active"></div>
+          <div class="logo-shape mini-triangle"></div>
+          <div class="logo-shape mini-circle"></div>
+        </span>
+        <span>Mateus Garcia</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#home">Home</a>
+        <a href="#ideias">Ideias</a>
+        <a href="#estrutura">Estrutura</a>
+      </nav>
+
+      <button class="theme-toggle" data-theme-toggle aria-label="Alternar tema">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+   <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-frame">
+
+          <div class="hero-grid">
+            <div class="hero-stage">
+              <div class="hero-copy">
+                <span class="eyebrow" style="color: rgba(255,255,255,.7);">Projetar é sobre observar, viver, cantar e brincar</span>
+                <h1>Um pouco do que fiz até hoje</h1>
+              </div>
+
+              <div class="draggable-area" id="draggableArea" aria-label="Área interativa Bauhaus">
+                <span class="shape circle" data-x="68" data-y="75" data-r="0"></span>
+                
+                <span class="shape square" data-x="82" data-y="84" data-r="8"></span>
+                
+                <span class="shape triangle" data-x="76" data-y="62" data-r="-8"></span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section" id="ideias">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Direções e caminhos</span>
+          <h2>Fazer design é viver com atenção</h2>
+          <p class="muted">Uso o design como ferramenta de resolução de problemas no dia a dia, mas também como linguagem para me conectar com o mundo. Nos meus projetos, busco equilibrar as necessidades do negócio, dos usuários e da engenharia. Design não acontece sozinho — ele nasce da escuta, da análise, da vivência. Criar é montar um quebra-cabeça do invisível, uma tentativa de descobrir o que ainda não vimos.</p>
+        </div>
+
+        <div class="ideas-grid">
+          <article class="idea-card">
+            <h3>01. Desktop editorial</h3>
+            <p>Hero como janela de sistema, tipografia solta, bordas finas e blocos que parecem um painel de apresentação de case.</p>
+          </article>
+          <article class="idea-card">
+            <h3>02. Portfolio-poster</h3>
+            <p>Cada projeto vira um pôster interativo, com letras grandes, carimbos, tags e elementos que o usuário pode reorganizar.</p>
+          </article>
+          <article class="idea-card">
+            <h3>03. Grid modular</h3>
+            <p>Home mais rígida no grid e momentos específicos de quebra visual, como letras arrastáveis, setas e blocos cromáticos fortes.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="estrutura">
+      <div class="container notes">
+        <span class="eyebrow">Como evoluir</span>
+        <h2 style="font-size: var(--text-xl); line-height: 1.05;">Estrutura recomendada para seu portfolio a partir dessa ideia.</h2>
+        <ul>
+          <li>Primeira dobra interativa com letras, nome e áreas de atuação.</li>
+          <li>Lista de projetos em blocos grandes, com capas fortes e tags simples.</li>
+          <li>Página de case com narrativa objetiva: contexto, desafio, processo, resultado.</li>
+          <li>Seção sobre mais curta, com retrato, bio e forma de trabalhar.</li>
+          <li>Rodapé com links e um CTA claro para contato ou briefing.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>Versão experimental com hero interativo.</span>
+      <span>Feita em HTML, CSS e JavaScript puro.</span>
+    </div>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.querySelector('[data-theme-toggle]');
+    let currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.setAttribute('data-theme', currentTheme);
+
+    function renderThemeIcon() {
+      themeToggle.innerHTML = currentTheme === 'dark'
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.55 1.55M17.52 17.52l1.55 1.55M2 12h2.2M19.8 12H22M4.93 19.07l1.55-1.55M17.52 6.48l1.55-1.55"></path></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+      themeToggle.setAttribute('aria-label', currentTheme === 'dark' ? 'Alternar para tema claro' : 'Alternar para tema escuro');
+    }
+    renderThemeIcon();
+    themeToggle.addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', currentTheme);
+      renderThemeIcon();
+    });
+
+    const header = document.querySelector('header');
+    const navLinks = [...document.querySelectorAll('.nav-links a')];
+    const sections = [...document.querySelectorAll('main section[id]')];
+    
+    const onScroll = () => {
+      header.classList.toggle('scrolled', window.scrollY > 12);
+      
+      // --- NOVA LÓGICA DO LOGO MUTANTE ---
+      // 1. Calcula o total que a página pode ser "scrollada"
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      
+      // 2. Transforma a posição atual do scroll em uma porcentagem (de 0.0 a 1.0)
+      const scrollPercent = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      
+      const logoShapes = document.querySelectorAll('.logo-shape');
+      if (logoShapes.length === 3) {
+        // Limpa todos primeiro
+        logoShapes.forEach(shape => shape.classList.remove('active'));
+        
+        // 3. Divide a lógica nos 3 terços da tela
+        if (scrollPercent < 0.33) {
+          logoShapes[0].classList.add('active'); // 1º Terço (Home): Quadrado
+        } else if (scrollPercent < 0.66) {
+          logoShapes[1].classList.add('active'); // 2º Terço (Ideias): Triângulo
+        } else {
+          logoShapes[2].classList.add('active'); // 3º Terço (Estrutura): Círculo
+        }
+      }
+      // --- FIM DA LÓGICA DO LOGO ---
+
+      // Lógica do menu ativo (que já existia)
+      const pos = window.scrollY + 130;
+      sections.forEach(section => {
+        const link = navLinks.find(a => a.getAttribute('href') === `#${section.id}`);
+        if (!link) return;
+        const active = pos >= section.offsetTop && pos < section.offsetTop + section.offsetHeight;
+        link.classList.toggle('active', active);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    const area = document.getElementById('draggableArea');
+
+    // Altere apenas esta linha:
+    const shapes = [...area.querySelectorAll('.shape')];
+    const letters = shapes; // Atalho para não precisar renomear todas as variáveis nas funções abaixo
+
+    const initialState = new Map();
+    let active = null;
+
+    function placeLetters(isInitialLoad = false) {
+      const rect = area.getBoundingClientRect();
+      
+      letters.forEach((letter, index) => {
+        const x = Number(letter.dataset.x);
+        const y = Number(letter.dataset.y);
+        const r = Number(letter.dataset.r);
+        
+        const targetLeft = `${(rect.width * x) / 100}px`;
+        const targetTop = `${(rect.height * y) / 100}px`;
+
+        if (isInitialLoad) {
+          // Começa invisível e acima da tela
+          letter.style.left = targetLeft;
+          letter.style.top = `-150px`;
+          letter.style.opacity = '0';
+          
+          // Efeito cascata: as letras caem uma a uma
+          setTimeout(() => {
+            letter.style.opacity = '1';
+            letter.style.top = targetTop;
+            letter.style.transform = `translate(-50%, -50%) rotate(${r}deg)`;
+            initialState.set(letter, { x: targetLeft, y: targetTop, r });
+          }, 150 + (index * 60)); // 60ms de diferença entre cada letra
+          
+        } else {
+          // No resize da janela, apenas reajusta sem animar a queda
+          letter.style.left = targetLeft;
+          letter.style.top = targetTop;
+          letter.style.transform = `translate(-50%, -50%) rotate(${r}deg)`;
+          initialState.set(letter, { x: targetLeft, y: targetTop, r });
+        }
+      });
+    }
+
+    function pointerDown(event) {
+      // O BUG ESTAVA AQUI: Mudamos de '.letter' para '.shape'
+      const target = event.target.closest('.shape');
+      if (!target) return;
+      
+      active = {
+        el: target,
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        initialLeft: parseFloat(target.style.left) || 0,
+        initialTop: parseFloat(target.style.top) || 0,
+        rotation: Number(target.dataset.r || 0)
+      };
+      
+      target.classList.add('dragging');
+      target.setPointerCapture(event.pointerId);
+      target.style.zIndex = 20;
+    }
+
+    function pointerMove(event) {
+      if (!active || event.pointerId !== active.id) return;
+      event.preventDefault(); // Evita scroll acidental no mobile enquanto arrasta
+
+      const rect = area.getBoundingClientRect();
+      const halfW = active.el.offsetWidth / 2;
+      const halfH = active.el.offsetHeight / 2;
+      
+      // Calcula apenas a diferença (delta) de onde o mouse começou até onde está agora
+      const dx = event.clientX - active.startX;
+      const dy = event.clientY - active.startY;
+      
+      // Soma essa diferença à posição inicial da letra
+      let left = active.initialLeft + dx;
+      let top = active.initialTop + dy;
+      
+      // Limites da caixa azul
+      left = Math.max(halfW * .7, Math.min(rect.width - halfW * .7, left));
+      top = Math.max(halfH * .7, Math.min(rect.height - halfH * .7, top));
+      
+      active.el.style.left = `${left}px`;
+      active.el.style.top = `${top}px`;
+      active.el.style.transform = `translate(-50%, -50%) rotate(${active.rotation}deg)`;
+    }
+
+    function pointerUp(event) {
+      if (!active || event.pointerId !== active.id) return;
+      active.el.classList.remove('dragging');
+      active.el.style.transform = `translate(-50%, -50%) rotate(${active.rotation}deg)`;
+      active.el.style.zIndex = '';
+      active = null;
+    }
+
+    area.addEventListener('pointerdown', pointerDown);
+    area.addEventListener('pointermove', pointerMove);
+    area.addEventListener('pointerup', pointerUp);
+    area.addEventListener('pointercancel', pointerUp);
+    
+    window.addEventListener('resize', () => placeLetters(false)); // Resize não engatilha a queda
+    
+    // Inicia a cena chamando placeLetters com 'true' para ativar a animação inicial
+    placeLetters(true);
+
+    // Mantém as funções dos botões
+    document.getElementById('resetLetters').addEventListener('click', () => {
+      letters.forEach(letter => {
+        const state = initialState.get(letter);
+        letter.style.left = state.x;
+        letter.style.top = state.y;
+        letter.style.transform = `translate(-50%, -50%) rotate(${state.r}deg)`;
+      });
+    });
+
+    document.getElementById('shuffleLetters').addEventListener('click', () => {
+      const rect = area.getBoundingClientRect();
+      letters.forEach(letter => {
+        const left = Math.random() * (rect.width - 140) + 70;
+        const top = Math.random() * (rect.height - 180) + 90;
+        const rotation = Math.round((Math.random() * 70) - 35);
+        letter.dataset.r = rotation;
+        letter.style.left = `${left}px`;
+        letter.style.top = `${top}px`;
+        letter.style.transform = `translate(-50%, -50%) rotate(${rotation}deg)`;
+      });
+    });
+
+    
+  </script>
+</body>
+</html>
